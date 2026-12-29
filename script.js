@@ -129,8 +129,12 @@ function setSensorStatus(id, hasError) {
    5. UPDATE DATA
 ========================== */
 
+
 async function getData() {
 
+    let data;
+
+    // 1. Preluam datele din Firebase
     try {
 
         const response = await fetch(url);
@@ -139,13 +143,12 @@ async function getData() {
             throw new Error("Eroare HTTP: " + response.status);
         }
 
-        const data = await response.json();
+        data = await response.json();
 
         if (!data) {
             throw new Error("Nu exista date in Firebase");
         }
 
-        // Verificam daca valorile sunt valide
         const values = [
             data.boiler_temp,
             data.camera_temp,
@@ -158,60 +161,68 @@ async function getData() {
             throw new Error("Date invalide primite de la Firebase");
         }
 
-
-        // BOILER
-        document.getElementById("boiler_temp").textContent =
-            data.boiler_temp.toFixed(1);
-
-        // CAMERA TEMPERATURE
-        document.getElementById("camera_temp").textContent =
-            data.camera_temp.toFixed(1);
-
-        // HUMIDITY
-        document.getElementById("camera_umiditate").textContent =
-            data.camera_umiditate;
-
-        // Bara de umiditate
-        const humidityProgress =
-            document.getElementById("humidity-progress");
-
-        humidityProgress.style.width =
-            Math.max(0, Math.min(100, data.camera_umiditate)) + "%";
-
-
-        // SENSOR ERRORS
-        setSensorStatus("eroare_boiler", data.eroare_boiler);
-        setSensorStatus("eroare_camera", data.eroare_camera);
-
-        setSensorStatus("boiler-error", data.eroare_boiler);
-        setSensorStatus("camera-error", data.eroare_camera);
-
-
-        // HISTORY
-        addHistory("boiler", data.boiler_temp);
-        addHistory("temperature", data.camera_temp);
-        addHistory("humidity", data.camera_umiditate);
-
-
-        // UPDATE TIME
-        document.getElementById("last-update").textContent =
-            new Date().toLocaleTimeString("ro-RO");
-
-        // CONNECTION
+        // Firebase a raspuns cu succes
         setConnectionStatus(true);
-
-        // REDRAW CHARTS
-        drawAllCharts();
 
     }
 
     catch (error) {
 
-        console.error("Eroare la preluarea datelor:", error);
+        console.error("Eroare Firebase:", error);
 
         setConnectionStatus(false);
 
+        return;
+
     }
+
+
+    // 2. Actualizam valorile
+
+    document.getElementById("boiler_temp").textContent =
+        data.boiler_temp.toFixed(1);
+
+    document.getElementById("camera_temp").textContent =
+        data.camera_temp.toFixed(1);
+
+    document.getElementById("camera_umiditate").textContent =
+        data.camera_umiditate;
+
+
+    // 3. Bara de umiditate
+
+    const humidityProgress =
+        document.getElementById("humidity-progress");
+
+    humidityProgress.style.width =
+        Math.max(0, Math.min(100, data.camera_umiditate)) + "%";
+
+
+    // 4. Erori senzori
+
+    setSensorStatus("eroare_boiler", data.eroare_boiler);
+    setSensorStatus("eroare_camera", data.eroare_camera);
+
+    setSensorStatus("boiler-error", data.eroare_boiler);
+    setSensorStatus("camera-error", data.eroare_camera);
+
+
+    // 5. Istoric grafice
+
+    addHistory("boiler", data.boiler_temp);
+    addHistory("temperature", data.camera_temp);
+    addHistory("humidity", data.camera_umiditate);
+
+
+    // 6. Ultima actualizare
+
+    document.getElementById("last-update").textContent =
+        new Date().toLocaleTimeString("ro-RO");
+
+
+    // 7. Redeseneaza graficele
+
+    drawAllCharts();
 
 }
 
