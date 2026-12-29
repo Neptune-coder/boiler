@@ -239,6 +239,10 @@ function drawChart(canvasId, values, colorName, unit) {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
 
+    console.log("Grafic:", canvasId);
+    console.log("Dimensiuni:", width, height);
+    console.log("Valori:", values);
+
     // Adaptam rezolutia pentru ecrane cu densitate mare
     const ratio = window.devicePixelRatio || 1;
 
